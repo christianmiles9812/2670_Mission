@@ -455,3 +455,81 @@ It allows a register to hold the starting address and then access different arra
 **3. Why is PC-relative addressing important for code that can be loaded anywhere in memory?**
 
 It allows branches to use an address relative to the current program counter. This means the program can be loaded into different memory locations without changing every branch address.
+
+# Mission 06 - Control Flow
+
+**Date completed:** December 18, 2026
+
+## Deliverables
+
+### 1. Branch Mechanism
+
+The M-12 uses flags set by the ALU after a comparison. The CMP instruction compares two registers and updates the FLAGS register. Conditional branch instructions check those flags to decide whether to jump.
+
+The main flags are:
+- Z (Zero): Set when the compared values are equal.
+- N (Negative): Set when the result is negative.
+- P (Positive): Set when the result is positive.
+
+### 2. Control-Flow Instruction Table
+
+| Mnemonic | Operation | Format | Opcode | Condition |
+|---|---|---|---|---|
+| JMP | Jump to an address | J | 0111 | Always |
+| JGE | Jump to an address | J | 1000 | Negative flag is clear |
+| JLT | Jump to an address | J | 1001 | Negative flag is set |
+| HALT | Stop execution | R | 1010 | Always |
+
+### 3. Countdown Program
+
+This program starts at 7 and counts down to 0. It uses R0 for the counter, R1 for zero, and R2 for one.
+
+```asm
+LOADI R0, 7
+LOADI R1, 0
+LOADI R2, 1
+
+LOOP:
+STORE [200], R0
+SUB R0, R2
+CMP R0, R1
+JGE LOOP
+
+HALT
+```
+
+The program stores each countdown value at memory address 200. After reaching zero, it subtracts one more time, checks the result, and exits when the value becomes negative.
+
+### 4. Subroutine Calls
+
+The M-12 does not currently support subroutine calls. The four required programs can be completed using normal instructions, loops, and branches, so a link register is not necessary.
+
+## Experiment - Constraint Change
+
+**What changed:** The branch mechanism changes from ALU flags to comparing two registers directly inside the branch instruction.
+
+**What I expected:**
+
+I expected direct register comparisons to make branch instructions easier to understand because the comparison would happen inside the branch itself.
+
+**What actually happened:**
+
+The branch instruction would need to identify two registers in addition to the destination address. This would require more bits and make the 12-bit instruction format harder to manage.
+
+**My interpretation:**
+
+Using ALU flags keeps branch instructions smaller because the comparison happens separately. This saves instruction space, although it requires the FLAGS register to store the comparison results.
+
+## Comprehension Questions
+
+**1. Why does a loop require at least one backward branch?**
+
+A loop needs a backward branch so the computer can return to an earlier instruction and repeat the same operations.
+
+**2. What is the difference between a jump and a branch?**
+
+A jump always changes the program counter to another address. A branch only changes the program counter when a certain condition is true.
+
+**3. Why is a link register or return-address stack necessary for calls?**
+
+A link register or return-address stack saves where the program should return after a subroutine finishes. Without it, the computer would not know where to continue.
