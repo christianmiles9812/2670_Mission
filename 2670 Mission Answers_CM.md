@@ -1,0 +1,317 @@
+# ISA Design Project - M-12
+
+**Student Name:** Christian Miles  
+**GitHub Username:** christianmiles9812  
+**Repository:** https://github.com/christianmiles9812/2670_Mission  
+**Semester:** Fall 2026
+
+---
+
+# Mission 01 - The Contract
+
+**Date completed:** December 18, 2026
+
+## Deliverables
+
+### 1. M-12 Design Brief
+
+The M-12 is a computer with 12-bit instructions and 12-bit signed data values using two's complement. It must have between 4 and 8 general-purpose registers and at least 256 memory addresses. It must be able to find the larger of two numbers, add 8 values in an array, count down from 7 to 0, and find the absolute value of a signed number.
+
+### 2. ISA vs. Implementation
+
+An ISA is the set of instructions and rules that a computer follows. It explains what instructions do without describing exactly how the hardware is built. An implementation is the actual hardware design that carries out those instructions. For example, two different processors can use the same ISA but have different internal designs, speeds, and performance.
+
+### 3. Target Program Capabilities
+
+| Target program | Required capabilities |
+|---|---|
+| max(a, b) | Compare two values and choose the larger one. |
+| sum_array | Read memory, add values, and repeat the process using a loop. |
+| countdown | Subtract one, check the value, and use a loop. |
+| abs_value | Check whether a number is negative and change its sign if needed. |
+
+## Experiment - Constraint Change
+
+**What changed:** The instruction word shrinks from 12 bits to 8 bits.
+
+**What I expected:**
+
+I expected reducing the instruction size from 12 bits to 8 bits to make the design more limited. There would be less room for operation codes, registers, and memory addresses.
+
+**What actually happened:**
+
+The smaller instruction size made programs harder to design. The sum_array program would be especially difficult because it needs memory access, addition, and looping. Some instructions would not have enough bits to hold all the information they need.
+
+**What I changed / interpretation:**
+
+I would keep the 12-bit instruction size because it gives the machine more room for different operations and addresses. This shows why choosing a word size is important when designing a computer.
+
+## Comprehension Questions
+
+**1. Why does the ISA deliberately leave out how the hardware works?**
+
+It leaves out hardware details so different computers can follow the same instructions even if they are built differently.
+
+**2. Can two different instruction sets run on the same physical machine? Explain.**
+
+Yes. A physical machine can support different instruction sets through different processors, software translation, or emulation.
+
+**3. What is the most demanding capability in the four target programs, and why?**
+
+I think sum_array is the most demanding because it needs to access multiple memory locations, add the values together, and repeat the process using a loop.
+
+---
+
+# Mission 02 - Choose Your Operand Style
+
+**Date completed:** December 18, 2026
+
+## Deliverables
+
+### 1. Operand Style Chosen
+
+I chose the **two-address operand style** for the M-12.
+
+### 2. Show `c = a + b`
+
+```asm
+LOAD R0, [a]
+LOAD R1, [b]
+ADD R0, R1
+STORE [c], R0
+```
+
+R0 holds the value of a, R1 holds the value of b, and the result is stored in c.
+
+### 3. max(a, b) Program
+
+```asm
+LOAD R0, [a]
+LOAD R1, [b]
+CMP R0, R1
+JGE A_WINS
+MOV R0, R1
+JMP DONE
+
+A_WINS:
+; R0 already contains the larger value
+
+DONE:
+STORE [result], R0
+```
+
+### 4. Operand Style Table
+
+| Operand style I chose | Why |
+|---|---|
+| Two-address | It gives me a good balance between instruction size and the number of instructions needed. It works well with the 12-bit instruction limit and makes arithmetic and comparisons easier to write. |
+
+## Experiment - Constraint Change
+
+**What changed:** I had to use the opposite operand style, which is three-address load/store.
+
+**What I expected:**
+
+I expected three-address instructions to make programs shorter because they can use separate destination and source registers. However, I thought they might need more bits to encode each instruction.
+
+**What actually happened:**
+
+Using three-address instructions, `max(a, b)` becomes:
+
+```asm
+LOAD R0, [a]
+LOAD R1, [b]
+CMP R2, R0, R1
+MOV R3, R0
+JLT CHECK_B
+MOV R3, R1
+
+CHECK_B:
+STORE [result], R3
+```
+
+Three-address instructions make operations more flexible, but they require more register fields and encoding space than two-address instructions.
+
+**My interpretation:**
+
+If the instruction word were only 8 bits, I would choose two-address instructions. They require fewer bits to identify the operands, leaving more room for the operation itself.
+
+## Comprehension Questions
+
+**1. Why do fewer operands mean shorter instructions but more instructions per program?**
+
+Fewer operands mean less information needs to fit into each instruction. However, the program may need extra instructions to move values around and complete operations.
+
+**2. Why do three-address machines usually separate load/store from arithmetic?**
+
+It keeps arithmetic operations focused on registers instead of memory. This makes instructions easier to organize and allows the processor to handle memory separately.
+
+**3. Which operand style would make sum_array most painful, and why?**
+
+Stack-based instructions would make sum_array more difficult because values must be pushed and popped in the correct order. This can make tracking array values and the running total harder.
+
+---
+
+# Mission 03 - The Encoding Budget
+
+**Date completed:** December 18, 2026
+
+## Deliverables
+
+### 1. Instruction Formats
+
+The M-12 uses 12-bit instruction words. It uses different formats depending on the instruction.
+
+**Register Format (R-type)**
+
+```text
+Bits:   11-8    7-6    5-4    3-0
+        Opcode  Rdest  Rsrc   Unused
+        4 bits  2 bits 2 bits 4 bits
+```
+
+This format is used for register operations such as ADD, SUB, CMP, and MOV.
+
+**Immediate Format (I-type)**
+
+```text
+Bits:   11-8    7-6    5-0
+        Opcode  Reg    Immediate
+        4 bits  2 bits 6 bits
+```
+
+This format allows a register to use a small immediate value from -32 to 31.
+
+**Memory Format (M-type)**
+
+```text
+First word:
+Bits:   11-8    7-6    5-0
+        Opcode  Reg    Extension marker
+
+Second word:
+Bits:   11-8    7-0
+        Unused  Address
+        4 bits  8 bits
+```
+
+This format uses two 12-bit words so the machine can access all 
+
+# Mission 03 - The Encoding Budget
+
+**Date completed:** December 18, 2026
+
+## Deliverables
+
+### 1. Instruction Formats
+
+The M-12 uses 12-bit instruction words. It uses different formats depending on the instruction.
+
+**Register Format (R-type)**
+
+```text
+Bits:   11-8    7-6    5-4    3-0
+        Opcode  Rdest  Rsrc   Unused
+        4 bits  2 bits 2 bits 4 bits
+```
+
+This format is used for register operations such as ADD, SUB, CMP, and MOV.
+
+**Immediate Format (I-type)**
+
+```text
+Bits:   11-8    7-6    5-0
+        Opcode  Reg    Immediate
+        4 bits  2 bits 6 bits
+```
+
+This format allows a register to use a small immediate value from -32 to 31.
+
+**Memory Format (M-type)**
+
+```text
+First word:
+Bits:   11-8    7-6    5-0
+        Opcode  Reg    Extension marker
+
+Second word:
+Bits:   11-8    7-0
+        Unused  Address
+        4 bits  8 bits
+```
+
+This format uses two 12-bit words so the machine can access all 256 memory addresses.
+
+**Jump Format (J-type)**
+
+```text
+First word:
+Bits:   11-8    7-0
+        Opcode  Unused
+
+Second word:
+Bits:   11-8    7-0
+        Unused  Address
+```
+
+This format allows jumps to any of the 256 memory addresses.
+
+### 2. Opcode Table
+
+| Mnemonic | Operation | Format | Opcode (binary) | Notes |
+|---|---|---|---|---|
+| ADD | Add source to destination | R | 0000 | Rdest = Rdest + Rsrc |
+| SUB | Subtract source from destination | R | 0001 | Rdest = Rdest - Rsrc |
+| CMP | Compare two registers | R | 0010 | Updates comparison flags |
+| MOV | Copy one register to another | R | 0011 | Rdest = Rsrc |
+| LOADI | Load immediate value | I | 0100 | Loads a small value |
+| LOAD | Load from memory | M | 0101 | Uses an 8-bit address |
+| STORE | Store to memory | M | 0110 | Uses an 8-bit address |
+| JMP | Jump to address | J | 0111 | Unconditional jump |
+| JGE | Jump if greater or equal | J | 1000 | Uses comparison flags |
+| JLT | Jump if less than | J | 1001 | Uses comparison flags |
+| HALT | Stop execution | R | 1010 | Stops the program |
+
+### 3. Encoding Questions
+
+**a. What is the largest immediate value your format can encode?**
+
+The immediate format uses 6 bits, so it can represent signed values from -32 to 31.
+
+**b. How many operations could you support if you removed one register bit? Why did you choose the split you chose?**
+
+The 4-bit opcode supports 16 different operations. Removing one register bit would give another bit to the opcode, allowing 32 possible operations. I chose the current split because four registers are enough for the M-12 and the 4-bit opcode gives room for different instructions.
+
+**c. Did Mission 02's operand decision have to change to fit 12 bits? What changed and why?**
+
+No, I kept the two-address style. I used different instruction formats to fit register operations, immediate values, and memory addresses into the 12-bit instruction size.
+
+## Experiment - Constraint Change
+
+**What changed:** The register field grows from 2 bits to 3 bits.
+
+**What I expected:**
+
+I expected the larger register field to reduce the space available for the opcode or immediate values.
+
+**What actually happened:**
+
+The register format would need 3 bits for the destination and another 3 bits for the source. This uses 2 more bits than before, leaving fewer bits for other information.
+
+**My interpretation:**
+
+Encoding is a trade-off because every bit has a purpose. Giving more bits to registers means fewer bits are available for operations, addresses, or immediate values.
+
+## Comprehension Questions
+
+**1. Why do real ISAs use multiple instruction formats instead of one?**
+
+Different instructions need different information. Multiple formats allow instructions to use the bits they need without wasting space.
+
+**2. What is the advantage of keeping fields in the same bit position in every format?**
+
+It makes instructions easier for the processor to decode because it can find important information in predictable locations.
+
+**3. Why would fixed-length instructions be easier to fetch and decode than variable-length ones?**
+
+Fixed-length instructions are easier to fetch because the processor knows exactly how many bits to read for each instruction.
