@@ -533,3 +533,90 @@ A jump always changes the program counter to another address. A branch only chan
 **3. Why is a link register or return-address stack necessary for calls?**
 
 A link register or return-address stack saves where the program should return after a subroutine finishes. Without it, the computer would not know where to continue.
+
+# Mission 07 - The Assembler
+
+**Date completed:** December 18, 2026
+
+## Deliverables
+
+### 1. Assembly Syntax Rules
+
+| Element | Syntax rule | Example |
+|---|---|---|
+| Instructions | Use an uppercase mnemonic followed by operands separated by commas. | `ADD R0, R1` |
+| Registers | General-purpose registers use R followed by a number from 0 to 3. | `R0` |
+| Immediates | Immediate values use a number without brackets. | `LOADI R0, 7` |
+| Labels | Labels use uppercase names followed by a colon. | `LOOP:` |
+| Comments | Comments begin with a semicolon. | `; Count down` |
+
+### 2. Data Directives
+
+The assembler supports the `.WORD` directive. It places a 12-bit value into one memory location.
+
+Example:
+
+```asm
+.WORD 7
+.WORD -3
+.WORD 25
+```
+
+Each value takes up one 12-bit memory word.
+
+### 3. Two-Pass Assembler Algorithm
+
+**Pass 1:**
+
+The assembler reads the entire program and records every label and its memory address. It also keeps track of how much memory each instruction uses.
+
+**Pass 2:**
+
+The assembler reads the program again and converts each mnemonic into its correct binary instruction. It uses the label table to replace labels with their correct addresses. It then checks that the instructions and values fit within the allowed bit sizes.
+
+### 4. Forward Reference Example
+
+```asm
+START:
+LOADI R0, 7
+CMP R0, R1
+JGE FINISH
+JMP START
+
+FINISH:
+HALT
+```
+
+The instruction `JGE FINISH` refers to a label that appears later in the program.
+
+During Pass 1, the assembler records the address of `FINISH`. During Pass 2, it replaces `FINISH` with that address when encoding the branch instruction.
+
+## Experiment - Constraint Change
+
+**What changed:** The assembler becomes one-pass instead of two-pass.
+
+**What I expected:**
+
+I expected a one-pass assembler to be simpler and faster because it only reads the program once. However, I thought forward references would become more difficult.
+
+**What actually happened:**
+
+The assembler would not know the address of `FINISH` when it first encounters the branch. It would need to remember the unfinished instruction and return to fix its address later.
+
+**My interpretation:**
+
+Two-pass assembly makes label resolution easier because all labels are recorded before instructions are encoded. A one-pass assembler needs extra work to handle forward references.
+
+## Comprehension Questions
+
+**1. Why are two passes the classic solution for label resolution?**
+
+Two passes allow the assembler to find every label first and then replace labels with their correct addresses when encoding instructions.
+
+**2. What is the difference between an instruction mnemonic and a data directive?**
+
+An instruction mnemonic tells the processor to perform an operation. A data directive tells the assembler to place data into memory.
+
+**3. What should the assembler do when it sees an opcode that is not in your opcode table?**
+
+It should report an error and stop assembling the program instead of creating an invalid machine instruction.
