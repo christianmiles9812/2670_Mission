@@ -620,3 +620,104 @@ An instruction mnemonic tells the processor to perform an operation. A data dire
 **3. What should the assembler do when it sees an opcode that is not in your opcode table?**
 
 It should report an error and stop assembling the program instead of creating an invalid machine instruction.
+
+# Mission 08 - Validation
+
+**Date completed:** December 18, 2026  
+**Final checkpoint passed:** Yes
+
+## Deliverables
+
+### 1. Countdown Program
+
+The countdown program starts at 7 and counts down to 0. It stores each value in memory address 200 and uses a conditional branch to repeat the loop.
+
+```asm
+LOADI R0, 7
+LOADI R1, 0
+LOADI R2, 1
+
+LOOP:
+STORE [200], R0
+SUB R0, R2
+CMP R0, R1
+JGE LOOP
+HALT
+```
+
+### 2. Hand Assembly
+
+The program starts at memory address 0.
+
+| Address | Assembly | Machine code (binary) | Machine code (hex) |
+|---|---|---|---|
+| 0 | LOADI R0, 7 | 010000000111 | 407 |
+| 1 | LOADI R1, 0 | 010001000000 | 440 |
+| 2 | LOADI R2, 1 | 010010000001 | 481 |
+| 3 | STORE [200], R0 | 011000000000 | 600 |
+| 4 | Address extension (200) | 000011001000 | 0C8 |
+| 5 | SUB R0, R2 | 000100100000 | 120 |
+| 6 | CMP R0, R1 | 001000010000 | 210 |
+| 7 | JGE LOOP | 100000000000 | 800 |
+| 8 | Address extension (3) | 000000000011 | 003 |
+| 9 | HALT | 101000000000 | A00 |
+
+The STORE and JGE instructions use a second 12-bit word to hold their full 8-bit memory address or branch target.
+
+### 3. Hand Execution
+
+The following table shows the first six instructions executed.
+
+| Step | PC | Instruction executed | Registers changed | Memory changed | Notes |
+|---|---|---|---|---|---|
+| 1 | 0 | LOADI R0, 7 | R0 = 7 | None | Loads the starting value. |
+| 2 | 1 | LOADI R1, 0 | R1 = 0 | None | Loads zero for comparison. |
+| 3 | 2 | LOADI R2, 1 | R2 = 1 | None | Loads the decrement value. |
+| 4 | 3 | STORE [200], R0 | None | Memory[200] = 7 | Stores the starting number. |
+| 5 | 5 | SUB R0, R2 | R0 = 6 | None | Decreases the counter. |
+| 6 | 6 | CMP R0, R1 | FLAGS = Positive | None | Compares 6 with 0. |
+
+The program then executes JGE and jumps back to address 3 because the counter is still greater than or equal to zero. This repeats until the counter becomes negative.
+
+### 4. Final Result
+
+The program stores the countdown values from 7 through 0 in memory. After processing zero, the counter becomes negative, the branch condition fails, and the program reaches HALT. The final result matches the expected countdown behavior.
+
+## Consistency Checklist
+
+- [x] Every mnemonic used appears in the Mission 03 opcode table.
+- [x] Every register used appears in the Mission 04 register table.
+- [x] Every addressing mode used appears in the Mission 05 table.
+- [x] Every branch condition used appears in the Mission 06 table.
+- [x] Machine code follows the Mission 03 instruction formats.
+- [x] The hand execution reaches the correct result.
+
+## Experiment - Final Constraint Change
+
+**What changed:** A fifth target program is added: `count_ones(x)`, which counts the number of 1 bits in a 12-bit value.
+
+**What I expected:**
+
+I expected the M-12 to need additional instructions to work with individual bits. It would need a way to check bits and shift values.
+
+**What actually happened:**
+
+The current instruction set does not include bitwise AND or shift instructions. I would need to add these operations to support an efficient count_ones program.
+
+**My interpretation:**
+
+Designing an instruction set before knowing every possible program showed me that computers need to grow over time. New instructions can be added when programs require capabilities that the original design did not include.
+
+## Comprehension Questions
+
+**1. Which target program came closest to being impossible in your ISA? Why?**
+
+The sum_array program was the most difficult because it needed memory access, register management, and looping. Register-indirect addressing helped make it possible.
+
+**2. What is the single decision you would change if you started over?**
+
+I would plan the instruction formats more carefully so memory addresses, registers, and operations fit together more easily.
+
+**3. What does Turing complete mean, and is the M-12 Turing complete?**
+
+Turing complete means a system can perform any computation that can be described by an algorithm, given enough memory and time. The M-12 has limited memory, so the current design is not strictly Turing complete. With expandable memory and the right instruction support, it could be designed to support Turing-complete computation.
