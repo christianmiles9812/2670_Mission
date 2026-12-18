@@ -315,3 +315,67 @@ It makes instructions easier for the processor to decode because it can find imp
 **3. Why would fixed-length instructions be easier to fetch and decode than variable-length ones?**
 
 Fixed-length instructions are easier to fetch because the processor knows exactly how many bits to read for each instruction.
+
+# Mission 04 - Registers
+
+**Date completed:** December 18, 2026
+
+## Deliverables
+
+### 1. Register Table
+
+| Number | Name | Purpose | Special behavior |
+|---|---|---|---|
+| 0 | R0 | General calculations and results | None |
+| 1 | R1 | Holds values for calculations | None |
+| 2 | R2 | Holds memory addresses and counters | None |
+| 3 | R3 | Temporary storage | None |
+
+### 2. Register Count
+
+The M-12 has 4 general-purpose registers. I chose 4 because the instruction format uses 2 bits to identify a register, which supports exactly four registers. This keeps the instruction format simple while meeting the project requirements.
+
+### 3. Hard-Wired Zero Register
+
+The M-12 does not have a hard-wired zero register. All four registers can be used for normal calculations. A zero value can be loaded when needed using an immediate instruction.
+
+### 4. Special-Purpose Registers
+
+| Register | Purpose |
+|---|---|
+| PC (Program Counter) | Holds the address of the next instruction. |
+| IR (Instruction Register) | Holds the instruction currently being executed. |
+| MAR (Memory Address Register) | Holds the memory address being accessed. |
+| MDR (Memory Data Register) | Holds data being read from or written to memory. |
+| FLAGS | Stores comparison results used by conditional branches. |
+
+The PC and FLAGS are important for loops and conditional instructions. The M-12 does not need a stack pointer or link register because the required programs do not need subroutine calls.
+
+## Experiment - Constraint Change
+
+**What changed:** The register count drops to 4.
+
+**What I expected:**
+
+I expected having fewer registers to make programs
+What actually happened:
+
+The M-12 already uses four general-purpose registers, so the design did not need to change. However, programs like sum_array may need to reuse registers more often to keep track of the array address, counter, and running total.
+
+My interpretation:
+
+Four registers are enough for the required programs, but having more registers would make some operations easier. Modern CPUs use more registers because they help programs work with more values without constantly accessing memory.
+
+Comprehension Questions
+
+1. Why does "move" become "add with zero" if you have a zero register?
+
+If a machine has a register that always contains zero, it can copy a value by adding that zero to the source register.
+
+2. Why must the program counter be accessible to the control-flow instructions?
+
+The program counter tells the computer which instruction comes next. Branches and jumps need to change it so the program can move to a different instruction.
+
+3. What is the cost of saving many registers during a subroutine call?
+
+Saving many registers takes extra instructions and memory space. It can also make the program slower because the registers must be restored when the subroutine finishes.
