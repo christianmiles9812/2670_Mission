@@ -721,3 +721,19 @@ I would plan the instruction formats more carefully so memory addresses, registe
 **3. What does Turing complete mean, and is the M-12 Turing complete?**
 
 Turing complete means a system can perform any computation that can be described by an algorithm, given enough memory and time. The M-12 has limited memory, so the current design is not strictly Turing complete. With expandable memory and the right instruction support, it could be designed to support Turing-complete computation.
+
+
+
+# Final Reflection
+
+## Prompt 1 - The Trade-Off Spiral
+
+One of the biggest things I learned from this project is that every decision affects something else. My biggest challenge was working with the 12-bit instruction limit. I wanted the M-12 to have enough registers, operations, and memory access without making the instructions too complicated. I chose a two-address operand style because it gave me a good balance between instruction size and the number of instructions needed. Later, when I worked on instruction formats and addressing modes, I realized how important it was to plan where each bit would go. I also had to think about how the machine would handle loops and memory access. This showed me why real instruction sets have so many design choices. A decision that makes one part of a computer easier can make another part more difficult.
+
+## Prompt 2 - From Lecture to Design
+
+Before this project, I understood that processors use instructions to perform operations, and that registers and memory are important parts of a computer. However, I did not realize how much planning goes into designing the instructions themselves. Knowing what an instruction does is different from deciding how to represent it using a limited number of bits. The register count, opcode size, addressing modes, and branch instructions all had to work together. I also learned that assembly language is only one part of the process. The assembler needs rules for turning instructions into machine code and resolving labels. This project helped me understand how the topics from class connect when building an actual instruction set.
+
+## Prompt 3 - The Honest Limitation
+
+Since I only designed the M-12 on paper, there could still be problems that I would not notice without testing it on real hardware or in a simulator. For example, some instruction formats might not work exactly as expected, or certain operations could create problems with memory access and program execution. A simulator would help identify errors in the instruction encoding, register behavior, and branching. Building the actual machine would also show how well the different parts work together and whether the design performs as expected. Even though I did not physically build the M-12, this project gave me a better understanding of how much planning goes into designing a processor and its instruction set.
