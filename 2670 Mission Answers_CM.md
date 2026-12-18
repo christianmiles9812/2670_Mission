@@ -379,3 +379,79 @@ The program counter tells the computer which instruction comes next. Branches an
 3. What is the cost of saving many registers during a subroutine call?
 
 Saving many registers takes extra instructions and memory space. It can also make the program slower because the registers must be restored when the subroutine finishes.
+
+
+# Mission 05 - Addressing Modes
+
+**Date completed:** December 18, 2026
+
+## Deliverables
+
+### 1. Addressing Modes
+
+| Mode | Syntax example | Effective address calculation | Used for |
+|---|---|---|---|
+| Direct | `LOAD R0, [100]` | Uses the memory address written in the instruction's extension word. | Accessing a known memory location. |
+| Register-indirect | `LOADR R0, [R1+0]` | Adds the signed offset to the address stored in R1. | Accessing arrays and moving through memory. |
+
+Register-indirect offsets are 6-bit signed values. The resulting memory address is 8 bits, allowing access to all 256 memory locations.
+
+### 2. Accessing an Array
+
+If an array starts at address stored in R1, the M-12 can access its elements using register-indirect addressing.
+
+Example instructions for adding 8 values:
+
+```asm
+LOADI R0, 0       ; Running total
+LOADI R1, 100     ; Array starting address
+LOADI R2, 8       ; Number of values
+
+LOOP:
+LOADR R3, [R1+0]  ; Read current array value
+ADD R0, R3        ; Add it to the total
+ADDI R1, 1        ; Move to next memory address
+ADDI R2, -1       ; Decrease counter
+CMP R2, R2        ; Check counter against zero
+JGT LOOP          ; Repeat while counter is positive
+
+STORE [200], R0   ; Save final total
+```
+
+### 3. Why I Did Not Choose Other Modes
+
+I chose direct and register-indirect addressing because they cover both fixed memory locations and arrays. Immediate addressing is useful for small values, but it does not access memory. More complicated addressing modes would use extra instruction bits and make the design harder to manage.
+
+### 4. Adding 8 Values
+
+The M-12 supports a loop over memory, so it does not need eight separate copies of the same instructions. Register-indirect addressing allows the program to move through consecutive memory locations while keeping a running total.
+
+## Experiment - Constraint Change
+
+**What changed:** The only addressing mode becomes direct addressing.
+
+**What I expected:**
+
+I expected accessing individual memory locations to remain possible, but working with arrays would become more difficult.
+
+**What actually happened:**
+
+The sum_array program became harder because each memory address would need to be written directly into an instruction. The program could not easily move through consecutive addresses using a register.
+
+**My interpretation:**
+
+Direct addressing is useful for fixed locations, but register-indirect addressing is better for arrays and loops. It allows the program to calculate memory locations instead of needing a separate instruction for every address.
+
+## Comprehension Questions
+
+**1. What is the difference between immediate and direct addressing?**
+
+Immediate addressing puts the actual value inside the instruction. Direct addressing gives the memory address where the value is stored.
+
+**2. Why is register-indirect addressing useful for arrays?**
+
+It allows a register to hold the starting address and then access different array elements by changing the offset or register value.
+
+**3. Why is PC-relative addressing important for code that can be loaded anywhere in memory?**
+
+It allows branches to use an address relative to the current program counter. This means the program can be loaded into different memory locations without changing every branch address.
